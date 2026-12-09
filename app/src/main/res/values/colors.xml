@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bar">#F1F3F4</color>
+    <color name="field">#FFFFFF</color>
+    <color name="text">#202124</color>
+    <color name="hint">#80868B</color>
+    <color name="accent">#FF6A00</color>
+    <color name="ic_bg">#FF6A00</color>
+</resources>

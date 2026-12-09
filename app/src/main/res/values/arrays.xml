@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="engine_names">
+        <item>DuckDuckGo</item>
+        <item>Google</item>
+        <item>Brave Search</item>
+        <item>Bing</item>
+        <item>Startpage</item>
+        <item>Ecosia</item>
+    </string-array>
+    <string-array name="engine_values">
+        <item>duckduckgo</item>
+        <item>google</item>
+        <item>brave</item>
+        <item>bing</item>
+        <item>startpage</item>
+        <item>ecosia</item>
+    </string-array>
+    <string-array name="theme_names">
+        <item>Seguir o sistema</item>
+        <item>Escuro</item>
+        <item>Claro</item>
+    </string-array>
+    <string-array name="theme_values">
+        <item>system</item>
+        <item>dark</item>
+        <item>light</item>
+    </string-array>
+    <string-array name="text_names">
+        <item>Automático (sistema)</item>
+        <item>Pequeno (80%)</item>
+        <item>Normal (100%)</item>
+        <item>Grande (120%)</item>
+        <item>Enorme (150%)</item>
+    </string-array>
+    <string-array name="text_values">
+        <item>0</item>
+        <item>0.8</item>
+        <item>1.0</item>
+        <item>1.2</item>
+        <item>1.5</item>
+    </string-array>
+</resources>

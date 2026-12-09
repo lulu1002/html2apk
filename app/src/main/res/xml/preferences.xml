@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Geral">
+        <ListPreference
+            app:defaultValue="duckduckgo"
+            app:entries="@array/engine_names"
+            app:entryValues="@array/engine_values"
+            app:key="search_engine"
+            app:title="Buscador"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="https://duckduckgo.com"
+            app:key="homepage"
+            app:title="Página inicial"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:key="desktop_default"
+            app:summary="Novas abas abrem como site para computador"
+            app:title="Sempre modo desktop" />
+        <ListPreference
+            app:defaultValue="system"
+            app:entries="@array/theme_names"
+            app:entryValues="@array/theme_values"
+            app:key="page_theme"
+            app:title="Tema dos sites"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:defaultValue="0"
+            app:entries="@array/text_names"
+            app:entryValues="@array/text_values"
+            app:key="text_size"
+            app:title="Tamanho do texto"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Privacidade e segurança">
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:key="https_only"
+            app:summary="Só abre sites seguros (https)"
+            app:title="Modo somente HTTPS" />
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:key="strict_tp"
+            app:summary="Bloqueia mais rastreadores, mas pode quebrar alguns sites"
+            app:title="Proteção rigorosa contra rastreamento" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:key="ext_private"
+            app:title="Extensões em abas privadas" />
+        <Preference
+            app:key="clear_data"
+            app:title="Limpar cookies e cache" />
+        <Preference
+            app:key="clear_history"
+            app:title="Limpar histórico" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Aplicativo">
+        <Preference
+            app:key="check_update"
+            app:title="Verificar atualização" />
+        <Preference
+            app:key="about"
+            app:title="Sobre" />
+    </PreferenceCategory>
+</PreferenceScreen>

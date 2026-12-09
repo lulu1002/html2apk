@@ -2,7 +2,18 @@ name: Build APK
 
 on:
   push:
+    branches: [main, master]
   workflow_dispatch:
+    inputs:
+      gecko_latest:
+        description: "Usar o GeckoView mais recente (pode quebrar a compilação se a API mudou)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 6 * * 1"   # toda segunda: pega as extensões mais novas e publica uma versão nova
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -13,16 +24,44 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Baixar extensões (uBlock Origin e outras)
+        run: bash scripts/fetch-extensions.sh
+
+      - name: Escolher versão do GeckoView
+        id: gecko
+        run: |
+          if [ "${{ inputs.gecko_latest }}" = "true" ]; then
+            V=$(curl -fsSL https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-omni/maven-metadata.xml | grep -oP '(?<=<release>)[^<]+' | head -1)
+            echo "Usando GeckoView $V"
+            echo "args=-PgeckoVersion=$V" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.7
+          gradle-version: "8.11.1"
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Compilar
+        run: gradle :app:assembleRelease ${{ steps.gecko.outputs.args }} --no-daemon --stacktrace
+
+      - name: Renomear APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/LuBrowser-v1.0.${{ github.run_number }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: zuno-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: LuBrowser-apk
+          path: dist/*.apk
+
+      - name: Publicar Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: LuBrowser v1.0.${{ github.run_number }}
+          files: dist/*.apk
