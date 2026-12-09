@@ -40,4 +40,14 @@
         <item>1.2</item>
         <item>1.5</item>
     </string-array>
+    <string-array name="discard_names">
+        <item>5 minutos</item>
+        <item>10 minutos</item>
+        <item>30 minutos</item>
+    </string-array>
+    <string-array name="discard_values">
+        <item>5</item>
+        <item>10</item>
+        <item>30</item>
+    </string-array>
 </resources>

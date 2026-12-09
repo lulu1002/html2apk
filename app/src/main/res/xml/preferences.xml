@@ -35,6 +35,26 @@
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="Desempenho">
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:key="light_mode"
+            app:summary="Mantém só uBlock Origin e bloqueio de avisos de cookies"
+            app:title="Modo leve" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:key="discard_tabs"
+            app:summary="Libera memória das abas paradas (elas recarregam quando você volta)"
+            app:title="Descarregar abas paradas" />
+        <ListPreference
+            app:defaultValue="10"
+            app:entries="@array/discard_names"
+            app:entryValues="@array/discard_values"
+            app:key="discard_after"
+            app:title="Descarregar após"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="Privacidade e segurança">
         <SwitchPreferenceCompat
             app:defaultValue="true"

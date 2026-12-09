@@ -36,4 +36,6 @@ class Tab(val session: GeckoSession, val isPrivate: Boolean) {
     var geckoOpens: Boolean = false  // sessão criada por window.open: o próprio Gecko abre
     var parent: Tab? = null
     var retries: Int = 0
+    var lastActive: Long = System.currentTimeMillis()
+    var playing: Boolean = false
 }

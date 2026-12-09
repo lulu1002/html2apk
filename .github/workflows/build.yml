@@ -26,8 +26,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      
-
       - name: Baixar extensões (uBlock Origin e outras)
         run: bash scripts/fetch-extensions.sh
 

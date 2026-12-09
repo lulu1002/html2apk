@@ -61,7 +61,9 @@ import org.mozilla.geckoview.GeckoSession.ProgressDelegate
 import org.mozilla.geckoview.GeckoSession.PromptDelegate
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.GeckoView
+import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.WebExtension
+import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebResponse
 
 class MainActivity : AppCompatActivity() {
@@ -93,7 +95,9 @@ class MainActivity : AppCompatActivity() {
     private val tabs = mutableListOf<Tab>()
     private var current: Tab? = null
     private var fullscreen = false
-    private val builtinExtensions = mutableListOf<WebExtension>()
+    private val builtinExtensions = mutableMapOf<String, WebExtension>()
+    private val extEnabled = mutableMapOf<String, Boolean>()
+    private val essentialExtensions = setOf("ublock-origin", "istilldontcareaboutcookies")
     private var pendingAndroidPerm: PermissionDelegate.Callback? = null
     private var pendingFile: Pair<PromptDelegate.FilePrompt, GeckoResult<PromptDelegate.PromptResponse>>? = null
 
@@ -169,6 +173,8 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+        handler.postDelayed(discardRunnable, 60_000)
+
         val last = prefs.getLong("last_update_check", 0L)
         if (System.currentTimeMillis() - last > 12 * 3600 * 1000L) {
             prefs.edit().putLong("last_update_check", System.currentTimeMillis()).apply()
@@ -193,6 +199,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(discardRunnable)
         tabs.toList().forEach {
             try { it.session.close() } catch (_: Exception) {}
         }
@@ -202,6 +209,34 @@ class MainActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         applyChromeColors()
+    }
+
+    // ============================================================
+    // descarrega abas paradas para liberar memória
+    // ============================================================
+    private val discardRunnable = object : Runnable {
+        override fun run() {
+            discardIdleTabs()
+            handler.postDelayed(this, 60_000)
+        }
+    }
+
+    private fun discardIdleTabs() {
+        if (!prefs.getBoolean("discard_tabs", true)) return
+        val minutes = prefs.getString("discard_after", "10")?.toLongOrNull() ?: 10L
+        val limit = System.currentTimeMillis() - minutes * 60_000L
+        for (t in tabs) {
+            if (t === current || t.geckoOpens || t.playing) continue
+            if (!t.session.isOpen || t.lastActive > limit) continue
+            if (t.url.isBlank()) continue
+            try {
+                t.pendingUrl = t.url
+                t.loading = false
+                t.session.setActive(false)
+                t.session.close()
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun handleIntent(intent: Intent?) {
@@ -365,8 +400,24 @@ class MainActivity : AppCompatActivity() {
             s.setFontSizeFactor(ts)
         }
         val allowPrivate = prefs.getBoolean("ext_private", true)
-        builtinExtensions.forEach {
+        builtinExtensions.values.forEach {
             try { rt.webExtensionController.setAllowedInPrivateBrowsing(it, allowPrivate) } catch (_: Exception) {}
+        }
+        applyLightMode()
+    }
+
+    /** Modo leve: só uBlock Origin e "I still don't care about cookies" ficam ligados. */
+    private fun applyLightMode() {
+        val light = prefs.getBoolean("light_mode", false)
+        for ((dir, ext) in builtinExtensions) {
+            val want = !light || dir in essentialExtensions
+            if (extEnabled[dir] == want) continue
+            try {
+                if (want) rt.webExtensionController.enable(ext, WebExtensionController.EnableSource.USER)
+                else rt.webExtensionController.disable(ext, WebExtensionController.EnableSource.USER)
+                extEnabled[dir] = want
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -386,12 +437,13 @@ class MainActivity : AppCompatActivity() {
                     .ensureBuiltIn("resource://android/assets/extensions/$d/", id)
                     .accept { ext ->
                         if (ext != null) {
-                            builtinExtensions.add(ext)
+                            builtinExtensions[d] = ext
                             try {
                                 rt.webExtensionController.setAllowedInPrivateBrowsing(
                                     ext, prefs.getBoolean("ext_private", true)
                                 )
                             } catch (_: Exception) {}
+                            applyLightMode()
                         }
                     }
             } catch (_: Exception) {
@@ -465,12 +517,14 @@ class MainActivity : AppCompatActivity() {
                 tab.session.loadUri(it)
                 tab.pendingUrl = null
             }
+            tab.lastActive = System.currentTimeMillis()
         }
     }
 
     private fun selectTab(tab: Tab) {
         val old = current
         if (old != null && old !== tab) {
+            old.lastActive = System.currentTimeMillis()
             try {
                 old.session.setActive(false)
                 rt.webExtensionController.setTabActive(old.session, false)
@@ -668,6 +722,12 @@ class MainActivity : AppCompatActivity() {
             override fun onKill(session: GeckoSession) {
                 recover(tab)
             }
+        })
+
+        s.setMediaSessionDelegate(object : MediaSession.Delegate {
+            override fun onPlay(session: GeckoSession, mediaSession: MediaSession) { tab.playing = true }
+            override fun onPause(session: GeckoSession, mediaSession: MediaSession) { tab.playing = false }
+            override fun onStop(session: GeckoSession, mediaSession: MediaSession) { tab.playing = false }
         })
 
         s.setPromptDelegate(promptDelegate)
